@@ -8,7 +8,7 @@ export async function GET() {
     { path: 'get-learning-path', priority: 0.7, changefreq: 'monthly', lastmod: '2026-04-05' },
     { path: 'about-us', priority: 0.6, changefreq: 'monthly', lastmod: '2026-04-05' },
     { path: 'contact-us', priority: 0.5, changefreq: 'monthly', lastmod: '2026-04-05' },
-    { path: 'privacy-policy', priority: 0.3, changefreq: 'yearly', lastmod: '2026-04-05' },
+    { path: 'privacy-policy', priority: 0.3, changefreq: 'yearly', lastmod: '2026-12-01' },
     { path: 'terms', priority: 0.3, changefreq: 'yearly', lastmod: '2026-04-05' },
   ]
 
