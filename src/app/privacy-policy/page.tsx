@@ -102,7 +102,7 @@ const sections: Section[] = [
   {
     heading: 'Who We Are',
     paragraphs: [
-      `CourseCorrect is operated by ${OPERATOR_NAME}, a Canadian corporation based in Ontario, which is responsible for your personal information (the "data controller"). ${OPERATOR_NAME} took over CourseCorrect, including its user accounts, from the previous operating company on December 1, 2026; your information continues to be used only as described in this policy.`,
+      `CourseCorrect is operated by ${OPERATOR_NAME}, a Canadian corporation based in Ontario, which is responsible for your personal information (the "data controller"). CourseCorrect, including its user accounts, is transferred from the previous operating company to ${OPERATOR_NAME} effective December 1, 2026; your information continues to be used only as described in this policy.`,
       `Privacy questions and data requests: ${PRIVACY_EMAIL}. Anything else: ${CONTACT_EMAIL}.`,
     ],
   },
@@ -174,7 +174,7 @@ export default function Privacy() {
 
         <Container>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Last updated: December 1, 2026
+            Last updated: November 28, 2026
           </Typography>
         </Container>
       </Container>
