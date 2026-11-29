@@ -1,6 +1,6 @@
 'use client';
 
-import { CONTACT_EMAIL } from "@/config/content/contact";
+import { CONTACT_EMAIL, OPERATOR_NAME, PRIVACY_EMAIL } from "@/config/content/contact";
 import MainLayout from "@/layouts/MainLayout";
 import { Container, Divider, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
 
@@ -14,96 +14,96 @@ const sections: Section[] = [
   {
     heading: 'Information We Collect',
     paragraphs: [
-      'We collect the following categories of information when you use CourseCorrect:',
+      'We collect the following information when you use CourseCorrect. The "Why" column gives the purpose and the legal basis we rely on.',
     ],
     table: {
       columns: ['Data', 'How collected', 'Why', 'Retention'],
       rows: [
-        ['Email address', 'Firebase Auth (sign-in)', 'Account management', 'Until account deletion'],
-        ['Saved courses / programs', 'Saved by you in-app', 'Feature functionality', 'Until you remove or delete your account'],
-        ['Search queries', 'Google Analytics (anonymised)', 'Product improvement', '90 days, then anonymised'],
-        ['Cora chat messages', 'Browser localStorage only — never sent to our servers', 'Feature functionality', '3 days in your browser; automatically deleted after that'],
-        ['Affiliate click events', 'Affiliate network (Impact, etc.)', 'Commission tracking', 'Per affiliate programme terms'],
-        ['Browser & device data', 'Standard web analytics', 'Analytics', 'Per analytics provider policy'],
-        ['Waitlist email', 'Submitted via waitlist form', 'CC 2.0 early access notifications', 'Until you unsubscribe'],
+        ['Email address and user ID', 'Firebase Authentication, when you sign in', 'Your account (needed to provide the service)', 'Until you ask us to delete your account'],
+        ['Saved courses and programs', 'Saved by you in the app', 'The saved-courses feature (needed to provide the service)', 'Until you remove them or your account is deleted'],
+        ['Pages viewed, searches and clicks', 'Google Analytics, only if you accept analytics cookies. Search text that looks like an email address or phone number is removed before it is sent', 'Improving search and the course catalogue (your consent)', '2 months, then only aggregate reports'],
+        ['Cora chat messages', 'Sent through our servers to Google Vertex AI to generate the answer; not stored by us', 'Answering your questions (needed to provide the service)', 'Kept in your browser for 3 days; not kept on our servers'],
+        ['Chat usage counters', 'Your user ID or an anonymous session ID, and a keyed hash of your IP address', 'Daily chat limits and abuse prevention (legitimate interests)', '7 days, then daily totals without identifiers'],
+        ['Server logs', 'IP address, browser type and the page address requested (which includes search text), recorded by our hosting', 'Security, troubleshooting and aggregate product statistics (legitimate interests)', '30 days'],
+        ['Waitlist email', 'The early-access waitlist form (stored in Google Forms)', 'Telling you about CourseCorrect 2.0 early access (your consent)', 'Until you ask us to remove it'],
       ],
     },
   },
   {
-    heading: 'Cora Chat Messages',
+    heading: 'Cora Chat',
     paragraphs: [
-      'Cora conversations are stored exclusively in your browser\'s localStorage. They are never transmitted to or stored on CourseCorrect\'s servers. Messages are automatically deleted from your browser after 3 days.',
-      'When you send a message to Cora, it is transmitted to Google\'s Vertex AI service to generate a response. Google processes this data in accordance with their data processing terms. We do not use your Cora conversations to train AI models.',
+      'Your messages to Cora pass through our servers to Google\'s Vertex AI service, which generates the answer. We do not store the messages or answers on our servers; we only count how many messages each user or session sends, for the daily limits. Your browser keeps the conversation for 3 days so you can return to it, then deletes it.',
+      'Google processes the messages under its data processing terms. We do not use your Cora conversations to train AI models.',
     ],
   },
   {
-    heading: 'How We Use Your Information',
+    heading: 'Service Providers',
     paragraphs: [
-      'We use the information we collect to: provide, operate, and maintain our website and services; personalise your experience (e.g. saved courses, chat history); understand how users interact with our platform so we can improve it; send service-related communications (e.g. account notices); and for abuse prevention and rate limiting.',
-    ],
-  },
-  {
-    heading: 'Third-Party Data Sharing',
-    paragraphs: [
-      'We share data with third parties only as described below. We do not sell your personal information.',
+      'We use the following providers to run CourseCorrect. They process data on our behalf. We do not sell your personal information.',
     ],
     table: {
-      columns: ['Third party', 'Data shared', 'Purpose'],
+      columns: ['Provider', 'Data', 'Purpose'],
       rows: [
-        ['Firebase (Google)', 'Email address, user ID', 'Authentication'],
-        ['Google Analytics / GTM', 'Anonymised usage events', 'Analytics'],
-        ['Affiliate networks (Impact, etc.)', 'Click events, enrolment conversions', 'Commission tracking'],
-        ['Google Vertex AI / Gemini', 'Cora chat messages (in-flight only)', 'Generating AI responses'],
-        ['O*NET / BLS', 'None — we query their public data', 'Career insights'],
+        ['Google Cloud (United States)', 'Everything we store, server logs and backups', 'Hosting, database, logs and backups'],
+        ['Firebase Authentication (Google)', 'Email address, user ID', 'Sign-in'],
+        ['Google Vertex AI', 'Cora chat messages (while generating the answer)', 'Generating Cora\'s answers'],
+        ['Google Analytics and Google Tag Manager', 'Usage events, only with your consent', 'Analytics'],
+        ['Google Forms', 'Waitlist email addresses', 'The early-access waitlist'],
+        ['Hostinger', 'Requests for pages under /blog', 'Hosting our blog'],
       ],
     },
   },
   {
-    heading: 'Cookies and Tracking',
+    heading: 'Affiliate Links',
     paragraphs: [
-      'We use first-party cookies for authentication (Firebase) and session management. We use third-party cookies set by Google Analytics for anonymised usage analytics.',
-      'You can disable cookies in your browser settings. Disabling authentication cookies will prevent you from signing in. Disabling analytics cookies has no effect on core functionality.',
-      'For visitors in the EU, a cookie consent notice is displayed on first visit. You can decline non-essential (analytics) cookies at any time without loss of functionality.',
+      'Many course links are affiliate links. When you follow one, you go to the course provider through an affiliate network (for example Impact), which may set its own cookies under its own privacy policy. We receive commission reports from the network; we do not record your clicks ourselves.',
     ],
   },
   {
-    heading: 'GDPR — Rights for Users in the European Union',
+    heading: 'Cookies and Browser Storage',
     paragraphs: [
-      'If you are located in the European Union, you have the following rights regarding your personal data:',
-      '\u2022 Right of access — request a copy of the data we hold about you.\n\u2022 Right to erasure — request deletion of your personal data ("right to be forgotten").\n\u2022 Right to rectification — request correction of inaccurate data.\n\u2022 Right to data portability — receive your data in a machine-readable format.\n\u2022 Right to object — object to processing based on legitimate interests.\n\u2022 Right to withdraw consent — where processing is based on consent, withdraw it at any time.',
-      `To exercise any of these rights, email ${CONTACT_EMAIL} with the subject line "Data Request". We will respond within 30 days as required by GDPR.`,
-      'CourseCorrect stores data on Google Cloud Platform infrastructure in the United States. International data transfers are covered by Google\'s Data Processing Agreement and the EU-US Data Privacy Framework.',
+      'Essential: a session cookie that keeps you signed in, and a cookie that remembers your cookie choice.',
+      'Browser storage (stays on your device): an anonymous session ID, your Cora conversation (3 days), chat-limit counters and a notification flag.',
+      'Analytics: Google Analytics cookies, set only if you accept them in the cookie notice. Declining has no effect on how the site works. To change your choice later, open coursecorrect.fyi/privacy-policy#cookie-settings.',
     ],
   },
   {
-    heading: 'California Privacy Rights (CCPA)',
+    heading: 'Your Rights',
     paragraphs: [
-      'If you are a California resident, you have the right to know what personal information we collect about you and how it is used, request deletion of your personal information, and opt out of the sale of personal information.',
-      `We do not sell personal information. To submit a data request, email ${CONTACT_EMAIL} with the subject line "California Data Request".`,
+      'Wherever you live, you can ask us to: give you a copy of your data (in a machine-readable format if you wish); correct it; delete it, including your account; stop processing based on our legitimate interests; and withdraw consent you gave, at any time.',
+      `To make a request, email ${PRIVACY_EMAIL} from the address you use with CourseCorrect, with the subject line "Data Request". We respond within 30 days. Deleted data may remain in our encrypted backups for up to 5 weeks before it is overwritten.`,
+      'If you are not satisfied with our answer, you can complain to the Office of the Privacy Commissioner of Canada (priv.gc.ca). If you are in the European Union, you can also complain to your local data protection authority; in the United Kingdom, to the Information Commissioner\'s Office.',
+    ],
+  },
+  {
+    heading: 'International Transfers',
+    paragraphs: [
+      'We are based in Canada, and our data is stored on Google Cloud in the United States. Transfers of data from the European Union and the United Kingdom are covered by Google\'s data processing terms, which include the EU Standard Contractual Clauses.',
     ],
   },
   {
     heading: 'Data Security',
     paragraphs: [
-      'We take reasonable technical and organisational measures to protect your personal information. However, no method of transmission over the internet is 100% secure. We cannot guarantee absolute security.',
+      'We take reasonable technical and organisational measures to protect your personal information, including encrypted connections and restricted access to our database. However, no method of transmission over the internet is 100% secure, and we cannot guarantee absolute security.',
     ],
   },
   {
     heading: 'Children\'s Privacy',
     paragraphs: [
-      'Our Services are not directed to children under 13. We do not knowingly collect personal information from children under 13. If you believe a child has provided us with personal information, please contact us and we will delete it.',
+      'Our services are not directed to children under 13. We do not knowingly collect personal information from children under 13. If you believe a child has provided us with personal information, please contact us and we will delete it.',
     ],
   },
   {
     heading: 'Changes to This Policy',
     paragraphs: [
-      'We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated date. We encourage you to review this page periodically.',
+      'We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated date.',
     ],
   },
   {
-    heading: 'Contact Us',
+    heading: 'Who We Are',
     paragraphs: [
-      `If you have any questions or concerns about this Privacy Policy, please contact us at ${CONTACT_EMAIL}.`,
+      `CourseCorrect is operated by ${OPERATOR_NAME}, a Canadian corporation based in Ontario, which is responsible for your personal information (the "data controller"). CourseCorrect, including its user accounts, is transferred from the previous operating company to ${OPERATOR_NAME} effective December 1, 2026; your information continues to be used only as described in this policy.`,
+      `Privacy questions and data requests: ${PRIVACY_EMAIL}. Anything else: ${CONTACT_EMAIL}.`,
     ],
   },
 ];
@@ -124,7 +124,7 @@ export default function Privacy() {
         <Container sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Typography variant="h4">Privacy Policy</Typography>
           <Typography variant="body2">
-            At CourseCorrect, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit coursecorrect.fyi or use our services. By using our website or services, you agree to the terms of this Privacy Policy.
+            At CourseCorrect, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit coursecorrect.fyi or use our services.
           </Typography>
         </Container>
 
@@ -174,7 +174,7 @@ export default function Privacy() {
 
         <Container>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Last updated: April 5, 2026
+            Last updated: November 28, 2026
           </Typography>
         </Container>
       </Container>

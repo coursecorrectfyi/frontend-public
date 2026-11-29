@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { CONTACT_EMAIL } from '@/config/content/contact'
+import { CONTACT_EMAIL, OPERATOR_NAME, PRIVACY_EMAIL } from '@/config/content/contact'
 import { expectMainLayout, renderPage } from '@/test/pages'
 import { metadata } from './layout'
 import PrivacyPolicy from './page'
@@ -19,16 +19,19 @@ describe('privacy policy page', () => {
     expectMainLayout()
     expect(screen.getByRole('heading', { name: 'Privacy Policy' })).toBeInTheDocument()
     for (const section of [
-      'Information We Collect', 'Cora Chat Messages', 'How We Use Your Information', 'Third-Party Data Sharing',
-      'Cookies and Tracking', 'GDPR — Rights for Users in the European Union', 'California Privacy Rights (CCPA)',
-      'Data Security', "Children's Privacy", 'Changes to This Policy', 'Contact Us',
+      'Information We Collect', 'Cora Chat', 'Service Providers', 'Affiliate Links', 'Cookies and Browser Storage',
+      'Your Rights', 'International Transfers', 'Data Security', "Children's Privacy", 'Changes to This Policy',
+      'Who We Are',
     ]) {
       expect(screen.getByRole('heading', { name: section })).toBeInTheDocument()
     }
   })
 
-  it('gives the contact email for data requests and questions (src/config/content/contact.ts)', async () => {
+  it('names the operator and gives the privacy and contact emails (src/config/content/contact.ts)', async () => {
     await renderPage(<PrivacyPolicy />)
-    expect(screen.getAllByText(new RegExp(CONTACT_EMAIL.replace('.', '\\.'))).length).toBeGreaterThan(0)
+    const escape = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    for (const text of [OPERATOR_NAME, PRIVACY_EMAIL, CONTACT_EMAIL]) {
+      expect(screen.getAllByText(escape(text)).length).toBeGreaterThan(0)
+    }
   })
 })

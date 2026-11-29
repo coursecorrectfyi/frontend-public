@@ -10,7 +10,7 @@ export async function GET() {
   const sitemapUrls = [
     {
       loc: `${baseUrl}/sitemap/static.xml`,
-      lastmod: '2026-04-05' // update when static pages change
+      lastmod: '2026-11-28' // update when static pages change
     },
     {
       loc: `${baseUrl}/sitemap/subjects.xml`,
