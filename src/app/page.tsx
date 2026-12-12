@@ -16,18 +16,25 @@ import { alpha, Box, Button, Container, Divider, Grid2, Typography } from "@mui/
 import { styled } from "@mui/material/styles";
 import Link from "next/link";
 
-const StyledOverlayBox = styled(Box)(({ theme }) => ({
+/**
+ * Hero backdrop: a static gradient (no bytes to download). It replaced a 5.6 MB background video that was shown under
+ * a 90% opaque overlay (docs/backlog.md → T1). The stops are the colours that overlaid video showed (blue-tinted dark
+ * sky, a slightly lighter horizon, primaryDark[800] at the bottom), plus the brand glow other pages' heroes use
+ * (StyledHeroBox). Dark in both colour modes: the hero text is white.
+ */
+const StyledHeroBackdrop = styled(Box)(({ theme }) => ({
   position: "absolute",
   top: 0,
   left: 0,
   right: 0,
   bottom: 0,
   width: "100vw",
-  backgroundColor: alpha(theme.palette.primaryDark[800], 0.90),
   zIndex: -1,
-  ...theme.applyDarkStyles({
-    backgroundColor: alpha(theme.palette.primaryDark[800], 0.90),
-  })
+  backgroundColor: theme.palette.primaryDark[800],
+  backgroundImage: [
+    `radial-gradient(ellipse 80% 50% at 50% -20%, ${alpha(theme.palette.primary[700], 0.35)}, transparent)`,
+    `linear-gradient(180deg, #181e28 0%, #1f232a 38%, #181b22 62%, ${theme.palette.primaryDark[800]} 100%)`,
+  ].join(", "),
 }))
 
 const SubtleDivider = styled(Box)(({ theme }) => ({
@@ -57,28 +64,7 @@ export default function Home() {
   return (
     <MainLayout isHomePage>
       <Container maxWidth="lg">
-        {/* Video Background */}
-        <Box
-          component="video"
-          autoPlay
-          muted
-          loop
-          playsInline
-          sx={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100%",
-            objectFit: "cover",
-            zIndex: -2,
-          }}
-        >
-          <source src="/bg-video.mp4" type="video/mp4" />
-        </Box>
-
-        {/* Overlay: TODO considering using a Backdrop component if it works. */}
-        <StyledOverlayBox />
+        <StyledHeroBackdrop />
 
         {/* Content Container */}
         <Container
@@ -302,7 +288,10 @@ export default function Home() {
                   mx: 'auto'
                 }}>
                   <OptimizedVideo
-                    src="/search-a-topic.mp4"
+                    src="/media/search-a-topic.v2.mp4"
+                    poster="/media/search-a-topic.v2.webp"
+                    width={800}
+                    height={800}
                     alt="Animated video showing user typing 'marketing' into the search bar and Cora showing top 20 course cards"
                     maxWidth={400}
                   />
@@ -331,7 +320,10 @@ export default function Home() {
                   mx: 'auto'
                 }}>
                   <OptimizedVideo
-                    src="/real-outcomes.mp4"
+                    src="/media/real-outcomes.v2.mp4"
+                    poster="/media/real-outcomes.v2.webp"
+                    width={800}
+                    height={800}
                     alt="User clicks on filters and picks Beginner and then clicks on Quick View showing salary range and potential job roles"
                     maxWidth={400}
                   />
@@ -419,7 +411,10 @@ export default function Home() {
                   mx: 'auto'
                 }}>
                   <OptimizedVideo
-                    src="/overthinking-it.mp4"
+                    src="/media/overthinking-it.v2.mp4"
+                    poster="/media/overthinking-it.v2.webp"
+                    width={800}
+                    height={800}
                     alt="User clicks Help me choose, Cora's chat pops up, asks questions, user responds, final recommendation appears with glowing course card"
                     maxWidth={400}
                   />

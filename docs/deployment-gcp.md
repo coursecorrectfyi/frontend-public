@@ -136,3 +136,73 @@ gcloud run services logs read $SERVICE --region=$REGION --project=$PROJECT_ID --
   `api-relay-secret` and the backend's `TRUSTED_RELAY_SECRETS` differ, or the secret isn't attached (check the
   service's variables: `gcloud run services describe $SERVICE --region=$REGION --format=yaml | grep -A2 API_RELAY`).
 - **Sign-in fails**: check Firebase authorized domains, `NEXTAUTH_URL` and the backend's `ALLOWED_ORIGINS`.
+- **A client gets `403 Forbidden` (a tiny text response)**: the middleware refused its user agent
+  (`src/lib/bots.ts`): AI-training and SEO crawlers, scripted HTTP libraries (`python-requests`, `Go-http-client`,
+  headless Chrome, …), anything calling itself a bot/crawler/spider, and requests without a user agent. `curl` and
+  `Wget` are allowed. To let a service in (an uptime monitor, a link-preview bot), add its user-agent token to
+  `ALLOWED_CRAWLERS` there. Check with `curl -s -o /dev/null -w '%{http_code}\n' -A '<its user agent>' $URL`.
+- **A path answers a tiny `404 Not found` / `410 Gone`**: the middleware treats it as a probe (`src/lib/probes.ts`):
+  PHP/WordPress paths outside `/blog`, hidden files (`/.env`), config and backup extensions, the removed demo videos.
+  `/blog/xmlrpc.php` answers `403`.
+
+## 5. Crawler access: check before and after deploying
+
+The middleware refuses AI-training and SEO crawlers, scripted clients and unknown bots, and serves search engines,
+link previews and AI search (`src/lib/bots.ts`; reasons in `docs/backlog.md` → T4–T6). A mistake there would quietly
+drop the site from search results or break link previews, so check both sides whenever `src/lib/bots.ts`,
+`src/lib/probes.ts`, `src/middleware.ts` or `src/app/robots.ts` change.
+
+**Before deploying** (no accounts needed):
+
+1. `npm test`: the classifier is tested with the real user agents of each crawler (`src/lib/bots.test.ts`), and
+   robots.txt is read the way crawlers read it (`src/app/robots.test.ts`).
+2. Against a local production build:
+   ```sh
+   npm run build
+   cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
+   PORT=3100 node .next/standalone/server.js &
+   npm run check:crawlers -- http://127.0.0.1:3100
+   ```
+   Every line must say `ok`: allowed clients get 2xx/3xx on `/`, `/about-us` and `/sitemap.xml`; blocked ones get
+   `403`; everyone can read `/robots.txt`.
+
+**After deploying:**
+
+1. `npm run check:crawlers -- $SITE_URL`: the same check against production.
+2. **Google Search Console** (the property for the domain):
+   - *URL Inspection*: inspect `$SITE_URL/` and a course page (`/learn/...`), then **Test live URL**. Expect
+     "URL is available to Google"; *View tested page* → *More info* shows HTTP 200. (The live test uses Google's
+     inspection crawler, `Google-InspectionTool`, which is allowlisted like Googlebot.)
+   - *Settings → robots.txt*: the latest fetch is the new file, status "Fetched", no errors. Google caches
+     robots.txt for up to a day; *Request a recrawl* there to speed it up.
+   - Over the next days: *Settings → Crawl stats → By response* should show no rise in `403 (Forbidden)`, and
+     *Indexing → Pages* should not list "Blocked due to access forbidden (403)".
+3. **Bing Webmaster Tools**: *URL Inspection* → **Live URL** for the home page (expect it to be fetched and indexable),
+   and *Tools → robots.txt tester* with `bingbot` on `/` (allowed) and `/media/` (blocked).
+4. **Link previews**:
+   - Meta: [Sharing Debugger](https://developers.facebook.com/tools/debug/), enter the URL, **Scrape Again**: response
+     code 200 and the Open Graph image shown.
+   - LinkedIn: [Post Inspector](https://www.linkedin.com/post-inspector/): title, description and image shown.
+   - X, Slack, Discord, WhatsApp, Telegram: paste the URL into a message draft; a preview card appears.
+5. **PageSpeed Insights** ([pagespeed.web.dev](https://pagespeed.web.dev)): the report runs (Lighthouse is allowlisted).
+6. **AI search** (OpenAI, Perplexity, Anthropic) has no public testing tool; `check:crawlers` covers their user
+   agents, and the logs below show what really happens.
+7. **Who gets refused** (Logs Explorer, a day or two after deploying):
+   ```
+   resource.type="cloud_run_revision"
+   resource.labels.service_name="cc-frontend"
+   httpRequest.status=403
+   ```
+   Add `httpRequest.userAgent` as a summary field. Only crawlers you meant to block should appear. A browser, a
+   link-preview service or a monitor you use there means its token belongs in `ALLOWED_CRAWLERS`. With Log Analytics:
+   ```sql
+   SELECT http_request.user_agent, COUNT(*) AS n
+   FROM `PROJECT_ID.global._Default._AllLogs`
+   WHERE log_id = 'run.googleapis.com/requests' AND resource.labels.service_name = 'cc-frontend'
+     AND http_request.status = 403 AND timestamp > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
+   GROUP BY 1 ORDER BY n DESC LIMIT 50
+   ```
+
+`check:crawlers` only proves that the site's own filter lets a user agent in; the tools in steps 2–5 prove that the
+real crawlers, from their own networks, get through.
+

@@ -11,6 +11,9 @@ Built with Next.js 15 (App Router), React 19, MUI 6 (light and dark themes), Tan
 - **Subjects** (`/subjects/[slug]`) and saved resources (`/saved`) for signed-in users
 - **Cora**, a streaming AI learning assistant (server-sent events) that sees the resources on the current page
 - Sitemaps, `robots.txt`, structured data and Google Tag Manager analytics
+- Crawler control: search engines, link previews and AI search are served; AI-training and SEO crawlers, scripted
+  clients and unknown bots get a tiny `403`, and vulnerability probes a tiny `404` (`src/lib/bots.ts`,
+  `src/lib/probes.ts`, `src/middleware.ts`)
 
 ## Project layout
 
@@ -25,14 +28,22 @@ src/
   theme/        MUI theme (light/dark)
   types/        shared types
   test/         test harness (setup, mocks, fixtures); tests sit next to the code as *.test.ts(x)
-docs/           backend API contract, testing guide, analytics, schema markup, video and deployment notes
+docs/           backend API contract, testing guide, analytics, schema markup, video and deployment notes,
+                backlog.md (cost-reduction tracker: plans, decisions, status)
 public/         static assets
 ```
 
 ### Static assets
 
-The home page plays four demo videos from `public/`: `bg-video.mp4`, `search-a-topic.mp4`, `real-outcomes.mp4`
-and `overthinking-it.mp4`, served from the site root. They are the largest files in the repo. The tests check the
+The home page plays three short demo clips from `public/media/` (versioned names such as
+`search-a-topic.v2.mp4`, each with a `.webp` poster). They are paid for in egress and Cloud Run time on every download,
+so they are small and load only when scrolled near; see [docs/video-optimization.md](docs/video-optimization.md) for
+how to encode or replace one.
+
+Caching (`next.config.ts` → `headers()`): files in `public/media/` are immutable (cached for a year; never change one,
+publish a new version), every other image in `public/` is cached for a day. `src/config/static-assets.test.ts` checks
+that every file in `public/` is covered. The hero has
+no background video on purpose: it is a CSS gradient (see [docs/backlog.md](docs/backlog.md), T1). The tests check the
 video markup, not the files, so the suite also runs on a copy without them.
 
 ## Getting started
@@ -75,11 +86,12 @@ All configuration is through environment variables (see `.env.example`). `NEXT_P
 | `npm run dev` | Dev server with Turbopack on port 3001 |
 | `npm run build` | Production build (`output: 'standalone'`) |
 | `npm start` | Serve the production build |
-| `npm run lint` | ESLint (`eslint .`). Currently fails (55 known errors, deferred); don't add new ones |
+| `npm run lint` | ESLint (`eslint .`). Currently fails (49 known errors, deferred); don't add new ones |
 | `npm test` | Unit and component tests (Vitest); no backend, Firebase or network needed |
 | `npm run test:watch` | Tests in watch mode |
 | `npm run test:coverage` | Tests with a coverage report in `coverage/` |
 | `npm run typecheck` | TypeScript type check (`next build` skips it: `ignoreBuildErrors` is on) |
+| `npm run check:crawlers -- <url>` | Checks a running site serves allowed crawlers and refuses blocked ones (see [docs/deployment-gcp.md](docs/deployment-gcp.md) → "Crawler access") |
 | `npm run verify` | Acceptance run: `npm ci`, typecheck, tests with coverage, known-bug check, build, with a summary. Runs `bash scripts/verify.sh` (bash ≥ 3.2, e.g. macOS's `/bin/bash`; zsh as your login shell is fine, but don't run the script with `sh` or `zsh`) |
 
 See [docs/testing.md](docs/testing.md) for how the tests work and how to write them.
