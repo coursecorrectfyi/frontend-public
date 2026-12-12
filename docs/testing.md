@@ -45,8 +45,8 @@ All of this is wired in `src/test/setup.ts` and applies to every test file:
   (`TypeError: fetch failed` … `SocketError: closed`, `bytesWritten: 0`).
 - **Isolation.** After each test: DOM cleanup, `localStorage`/`sessionStorage` cleared, GTM `dataLayer` removed,
   session/router/Firebase mocks reset, MSW handlers reset, spies and stubbed env/globals restored.
-- **Browser gaps filled** for jsdom: `matchMedia` (desktop by default), `ResizeObserver`, `IntersectionObserver`,
-  `scrollIntoView`, `scrollTo`.
+- **Browser gaps filled** for jsdom: `matchMedia` (desktop by default), `ResizeObserver`, `IntersectionObserver`
+  (controllable, see `browser.ts`), `scrollIntoView`, `scrollTo`, `HTMLMediaElement.play`/`pause`.
 
 The harness checks itself in `src/test/harness.test.tsx`; if that file fails, no other result can be trusted.
 
@@ -84,7 +84,7 @@ The harness checks itself in `src/test/harness.test.tsx`; if that file fails, no
 | `console.ts` | `allowConsole('error' \| 'warn', pattern)` |
 | `pages.tsx` | Route tests: `renderPage(ui)` (mocks the layout's background requests, renders, settles), `expectMainLayout()`, `iconButton('Send')` (finds an icon-only button by its MUI icon), `allowKnownPageWarnings()`, `settle()` |
 | `xml.ts` | `parseXml(xml)` (asserts well-formed XML, jsdom only), `textOf(doc, tag)` |
-| `browser.ts` | `setMediaQueryMatcher(query => boolean)` to simulate mobile layouts |
+| `browser.ts` | `setMediaQueryMatcher(query => boolean)` to simulate mobile layouts (or `prefers-reduced-motion`). `setIntersecting(element, true \| false)` simulates scrolling an element into / out of view (returns how many IntersectionObservers watch it); `observersOf(element)` to assert their options. Media elements don't play in jsdom: `play()` resolves and `pause()` does nothing; spy on them |
 
 To test a module that is mocked globally (for example `lib/firebase.ts` itself), call
 `vi.unmock('@/lib/firebase')` at the top of that test file and mock its dependencies instead.

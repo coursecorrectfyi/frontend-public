@@ -8,7 +8,6 @@ import CCLogo from './CCLogo'
 import TwoToneHeading from './DualToneHeading'
 import { FilterGroup } from './filters/FilterGroup'
 import { SearchableFilterGroup } from './filters/SearchableFilterGroup'
-import OptimizedVideo from './OptimizedVideo'
 import GradientText from './typography/GradientText'
 import YouTubeEmbed from './YouTubeEmbed'
 
@@ -89,16 +88,6 @@ describe('presentational helpers', () => {
   it('GradientText renders its text', () => {
     renderWithProviders(<GradientText>Not just any course.</GradientText>)
     expect(screen.getByText('Not just any course.')).toBeInTheDocument()
-  })
-
-  it('OptimizedVideo autoplays muted, looping and inline (required for mobile autoplay)', () => {
-    const { container } = renderWithProviders(<OptimizedVideo src="/search-a-topic.mp4" alt="Searching a topic" />)
-    const video = container.querySelector('video')!
-    expect(video.autoplay).toBe(true)
-    expect(video.muted).toBe(true)
-    expect(video.loop).toBe(true)
-    expect(video).toHaveAttribute('playsinline')
-    expect(container.querySelector('source')).toHaveAttribute('src', '/search-a-topic.mp4')
   })
 
   it('YouTubeEmbed embeds the video with a title and full-screen allowed', () => {

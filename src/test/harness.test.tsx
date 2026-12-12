@@ -8,6 +8,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { describe, expect, it } from 'vitest'
 import * as firebaseLib from '@/lib/firebase'
 import CustomModal from '@/layouts/CustomModal'
+import { observersOf, setIntersecting } from './browser'
 import { allowConsole, installConsoleGuard, uninstallConsoleGuard } from './console'
 import { firebase } from './mocks/firebase'
 import { mockSessionLoading, mockSignedIn } from './mocks/next-auth'
@@ -189,5 +190,43 @@ describe('rendering', () => {
 
   it('polyfills matchMedia (desktop by default)', () => {
     expect(window.matchMedia('(max-width: 899.95px)').matches).toBe(false)
+  })
+})
+
+describe('browser polyfills', () => {
+  it('IntersectionObserver reports only what a test makes intersect, to the observers watching it', () => {
+    const a = document.createElement('div')
+    const b = document.createElement('div')
+    const seen: Array<[Element, boolean]> = []
+    const observer = new IntersectionObserver(entries => entries.forEach(e => seen.push([e.target, e.isIntersecting])), {
+      rootMargin: '10px',
+    })
+    expect(seen).toEqual([]) // nothing intersects by itself
+
+    observer.observe(a)
+    expect(observersOf(a).map(o => o.rootMargin)).toEqual(['10px'])
+    expect(setIntersecting(a, true)).toBe(1)
+    expect(setIntersecting(b, true)).toBe(0) // not observed
+    expect(setIntersecting(a, false)).toBe(1)
+    expect(seen).toEqual([[a, true], [a, false]])
+
+    observer.disconnect()
+    expect(setIntersecting(a, true)).toBe(0)
+    expect(seen).toHaveLength(2)
+  })
+
+  it('starts every test without observers left over from the previous one (1/2)', () => {
+    new IntersectionObserver(() => {}).observe(document.body)
+    expect(observersOf(document.body)).toHaveLength(1)
+  })
+
+  it('starts every test without observers left over from the previous one (2/2)', () => {
+    expect(observersOf(document.body)).toEqual([])
+  })
+
+  it('media elements "play" without jsdom\'s "not implemented" errors', async () => {
+    const video = document.createElement('video')
+    await expect(video.play()).resolves.toBeUndefined()
+    expect(() => video.pause()).not.toThrow()
   })
 })

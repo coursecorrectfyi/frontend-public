@@ -66,7 +66,37 @@ function earlyAccessProblems(env: Record<string, string | undefined>): string[] 
   return problems;
 }
 
+/**
+ * Cache-Control for files in public/. Without these, Next.js serves them with `public, max-age=0`: every visit asks
+ * again (and a Range request for a video can download it whole again). docs/backlog.md → T3.
+ *
+ * - /media/ (demo videos and posters): versioned names (`<name>.v<N>.<ext>`) that never change once published, so
+ *   browsers may keep them for a year without asking. src/config/static-assets.test.ts enforces both the names and
+ *   that a published file's content never changes.
+ * - Every other image/icon in public/: plain names that may be replaced in place, so a day, then revalidated in the
+ *   background for up to a week.
+ * Pages, route handlers, /_next/static (Next's own immutable, hashed files) and the /blog proxy are not affected.
+ */
+export const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
+export const STATIC_FILE_CACHE = 'public, max-age=86400, stale-while-revalidate=604800';
+const STATIC_FILE_EXTENSIONS = 'ico|png|svg|jpg|jpeg|webp|gif|avif';
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      { source: '/media/:path*', headers: [{ key: 'Cache-Control', value: IMMUTABLE_CACHE }] },
+      {
+        source: '/images/:path*',
+        headers: [{ key: 'Cache-Control', value: STATIC_FILE_CACHE }],
+      },
+      {
+        // Image files at the root of public/ (favicon.ico, apple-icon.png, logo-*.svg). One path segment only, and
+        // never a page: pages have no file extension.
+        source: `/:file([^/]+\\.(?:${STATIC_FILE_EXTENSIONS}))`,
+        headers: [{ key: 'Cache-Control', value: STATIC_FILE_CACHE }],
+      },
+    ]
+  },
   async redirects() {
     return [
       // Legacy course detail URLs → new /learn route. `permanent: true` makes Next.js answer 308,
