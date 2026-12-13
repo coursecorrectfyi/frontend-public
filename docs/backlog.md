@@ -66,10 +66,11 @@ Large downloads also cost Cloud Run **instance time**: the request stays open (b
   `SCRIPTED_CLIENTS` (`src/lib/bots.ts`) to change.
 - A6 (2026-12-12): PetalBot (Petal Search, Huawei) is blocked (`searchWithoutVisitors` in `src/lib/bots.ts`): it was
   the third most frequent junk crawler in the November 2026 logs (49 requests in the sample), and Petal Search has a
-  very small share outside Huawei phones in China. Visits from it haven't been measured; check with the Cloud Run request
-  logs (`httpRequest.referer:"petalsearch"`, last 30 days) and unblock it if they show real visitors. The other
-  aggressive search engines (YandexBot, Baiduspider, Sogou) stay allowed: block one only if O1 shows it costs real money
-  for no visitors.
+  very small share outside Huawei phones in China. Visits measured on 2026-12-12 with the Cloud Run request logs
+  (2026-11-13 to 2026-12-12): no request with a `petalsearch` referrer, against 1,571 with a Google referrer. Re-check
+  the same way (`httpRequest.referer:"petalsearch"`, last 30 days) and unblock it if Petal Search starts sending
+  visitors. The other aggressive search engines (YandexBot, Baiduspider, Sogou) stay allowed: block one only if O1
+  shows it costs real money for no visitors.
 
 ## Tracker
 
@@ -323,6 +324,7 @@ After deploying:
   lint 47 errors / 3 warnings (baseline 49 / 3), build, all new mutations killed, `check:crawlers` all ok against the
   standalone build.
 - 2026-12-12: PetalBot moved from the allowed search engines to the blocked crawlers (A6).
+- 2026-12-12: Petal Search visits measured in the request logs: none in 30 days (A6).
 - 2026-12-12: the demo clips' dark-mode shadow is a CSS rule (`theme.applyStyles('dark', …)`) instead of a
   `theme.palette.mode` check, which gave dark-mode visitors the light shadow after hydration.
 
