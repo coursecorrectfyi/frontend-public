@@ -41,7 +41,7 @@ describe('network isolation', () => {
     expect(seen).toEqual({ method: 'POST', auth: 'Bearer t', body: { a: 1 } })
   })
 
-  // A failing request alone proves nothing (the sandbox may have no network). The witness is a REAL server on
+  // A failing request alone proves nothing (the test machine may have no network). The witness is a REAL server on
   // localhost: if an unhandled request reached the network, this server would see it.
   async function withRealLocalServer(test: (url: string, hits: () => number) => Promise<void>) {
     let hits = 0
